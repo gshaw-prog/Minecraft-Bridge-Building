@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bridge Building Challenge — Year 8 CS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Hub-specific */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .mission-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .mission-card:hover { border-color: var(--teal); transform: translateY(-3px); text-decoration: none; color: var(--text); }
+    .mission-card.done { border-color: var(--green); }
+    .mission-card.done::after {
+      content: '✓ DONE';
+      position: absolute;
+      top: 12px; right: 14px;
+      font-size: 9px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--green);
+    }
+    .mc-num {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .mc-icon-big { font-size: 36px; }
+    .mc-name {
+      font-family: var(--font-head);
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .mc-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .mc-skills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .mc-skill {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+    }
+    .mc-go {
+      margin-top: auto;
+      font-size: 12px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mission-card:hover .mc-go { color: var(--teal); }
+    .mission-card.done .mc-go { color: var(--green); }
+
+    .timeline {
+      position: relative;
+      padding-left: 32px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px; top: 0; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 5px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--border2);
+      border: 2px solid var(--border);
+    }
+    .tl-item.done::before { background: var(--green); border-color: var(--green); }
+    .tl-lesson {
+      font-size: 10px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 3px;
+    }
+    .tl-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .tl-desc { font-size: 12px; color: var(--muted); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    @media (max-width: 480px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <div class="nav-logo">🌉 <span>Bridge</span> Challenge</div>
+      <div class="nav-links" id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+
+    <div class="page-hero fade-up">
+      <div class="hero-tag">🎓 Year 8 Computer Science · Python 101</div>
+      <div class="hero-title">Bridge Building<br><em>Mission Hub</em></div>
+      <div class="hero-desc">
+        Research, design, code and build a bridge over the ravine — entirely in Python.
+        Complete all 4 missions before Build Day in Lesson 4.
+      </div>
+      <div class="hero-pills">
+        <span class="pill pill-teal">Minecraft Education Edition</span>
+        <span class="pill pill-gold">Lessons 1–4</span>
+        <span class="pill pill-green">Python 101</span>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap fade-up fade-up-1">
+      <span class="progress-label">Overall Progress</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-count" id="progress-count">0 / 4 missions complete</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid fade-up fade-up-2" id="stat-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="s-done">0</div>
+        <div class="stat-lbl">Missions done</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="s-bridge">—</div>
+        <div class="stat-lbl">Bridge chosen</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="s-mats">0</div>
+        <div class="stat-lbl">Materials picked</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="s-quiz">—</div>
+        <div class="stat-lbl">Quiz score</div>
+      </div>
+    </div>
+
+    <!-- Mission cards -->
+    <div class="section-divider fade-up fade-up-2"><h2>Your Missions</h2></div>
+
+    <div class="hub-grid fade-up fade-up-3" id="hub-grid">
+
+      <a href="mission1.html" class="mission-card" id="mcard-0">
+        <span class="mc-num" style="color:var(--teal)">Mission 01</span>
+        <span class="mc-icon-big">🔭</span>
+        <div class="mc-name">Bridge Types</div>
+        <div class="mc-desc">Research four bridge types — Beam, Arch, Suspension and Truss. Understand how each one works and which Python skills you'll need.</div>
+        <div class="mc-skills">
+          <span class="mc-skill">Research</span>
+          <span class="mc-skill">Decision making</span>
+          <span class="mc-skill">Python links</span>
+        </div>
+        <div class="mc-go">Start Mission →</div>
+      </a>
+
+      <a href="mission2.html" class="mission-card" id="mcard-1">
+        <span class="mc-num" style="color:var(--gold)">Mission 02</span>
+        <span class="mc-icon-big">🧱</span>
+        <div class="mc-name">Materials</div>
+        <div class="mc-desc">Choose your Minecraft blocks. Every block has a Python Block ID. Pick at least 3 materials for different parts of your bridge.</div>
+        <div class="mc-skills">
+          <span class="mc-skill">Block IDs</span>
+          <span class="mc-skill">Lists</span>
+          <span class="mc-skill">Variables</span>
+        </div>
+        <div class="mc-go">Start Mission →</div>
+      </a>
+
+      <a href="mission3.html" class="mission-card" id="mcard-2">
+        <span class="mc-num" style="color:var(--green)">Mission 03</span>
+        <span class="mc-icon-big">📐</span>
+        <div class="mc-name">Design Plan</div>
+        <div class="mc-desc">Plan your coordinates, decompose your bridge into functions, and generate a Python starter file ready for Lesson 2.</div>
+        <div class="mc-skills">
+          <span class="mc-skill">Coordinates</span>
+          <span class="mc-skill">Decomposition</span>
+          <span class="mc-skill">Functions</span>
+        </div>
+        <div class="mc-go">Start Mission →</div>
+      </a>
+
+      <a href="mission4.html" class="mission-card" id="mcard-3">
+        <span class="mc-num" style="color:var(--purple)">Mission 04</span>
+        <span class="mc-icon-big">🧠</span>
+        <div class="mc-name">Quick Quiz</div>
+        <div class="mc-desc">5 questions connecting your bridge research directly to Python — loops, lists, functions, selection and coordinates.</div>
+        <div class="mc-skills">
+          <span class="mc-skill">All Python skills</span>
+          <span class="mc-skill">Bridge concepts</span>
+        </div>
+        <div class="mc-go">Start Mission →</div>
+      </a>
+
+    </div>
+
+    <!-- Project Timeline -->
+    <div class="section-divider fade-up"><h2>Full Project Timeline</h2></div>
+
+    <div class="card fade-up">
+      <div class="timeline" id="timeline">
+        <div class="tl-item" id="tl-0">
+          <div class="tl-lesson">Lesson 1</div>
+          <div class="tl-title">Research &amp; Planning</div>
+          <div class="tl-desc">Complete all 4 missions above. Submit your planning sheet before Lesson 2.</div>
+        </div>
+        <div class="tl-item" id="tl-1">
+          <div class="tl-lesson">Lesson 2</div>
+          <div class="tl-title">Designing Your Code</div>
+          <div class="tl-desc">Write Python functions for each bridge section using your plan. Test one function at a time.</div>
+        </div>
+        <div class="tl-item" id="tl-2">
+          <div class="tl-lesson">Lesson 3</div>
+          <div class="tl-title">Testing &amp; Debugging</div>
+          <div class="tl-desc">Run your code in your private test world. Document bugs in the Debugging Log. Aim for zero errors before Lesson 4.</div>
+        </div>
+        <div class="tl-item" id="tl-3">
+          <div class="tl-lesson">Lesson 4</div>
+          <div class="tl-title">🏗️ Build Day!</div>
+          <div class="tl-desc">All students run final code simultaneously in the shared world. Every bridge appears live!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resources -->
+    <div class="section-divider fade-up"><h2>Resources</h2></div>
+    <div class="grid-2 fade-up">
+      <div class="info-box info-teal">
+        <strong>Minecraft Block IDs</strong><br>
+        You'll need block IDs in your Python code. Mission 2 covers the main ones. Full list at <a href="https://www.digminecraft.com/lists/item_id_list_pc.php" target="_blank">digminecraft.com</a>.
+      </div>
+      <div class="info-box info-gold">
+        <strong>Python Minecraft API</strong><br>
+        <code style="font-family:var(--font-mono);font-size:12px;">mc.setBlock(x,y,z,id)</code> places one block.<br>
+        <code style="font-family:var(--font-mono);font-size:12px;">mc.setBlocks(x1,y1,z1,x2,y2,z2,id)</code> fills a region.
+      </div>
+    </div>
+
+    <div class="info-box info-green fade-up" style="margin-top:4px;">
+      <strong>Your Assigned Coordinates</strong> — Ask your teacher for your unique <code style="font-family:var(--font-mono);font-size:12px;">START_Z</code> value. 
+      Everyone shares the same <code style="font-family:var(--font-mono);font-size:12px;">START_X = 95</code> and <code style="font-family:var(--font-mono);font-size:12px;">START_Y = 65</code>. 
+      Enter your coordinates in Mission 3.
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Update mission cards with done state
+      state.missions.forEach((done, i) => {
+        const card = document.getElementById('mcard-' + i);
+        if (done && card) {
+          card.classList.add('done');
+          card.querySelector('.mc-go').textContent = '✓ Complete — Review →';
+        }
+      });
+      // Stats
+      document.getElementById('s-done').textContent = state.missions.filter(Boolean).length;
+      const bridgeNames = { beam:'Beam', arch:'Arch', suspension:'Suspension', truss:'Truss' };
+      document.getElementById('s-bridge').textContent = state.chosenBridge ? bridgeNames[state.chosenBridge] : '—';
+      document.getElementById('s-mats').textContent = (state.pickedMaterials || []).length;
+      document.getElementById('s-quiz').textContent = state.quizAnswered > 0
+        ? state.quizScore + '/' + state.quizAnswered : '—';
+      // Timeline
+      if (state.missions[0]) document.getElementById('tl-0').classList.add('done');
+    });
+  </script>
+</body>
+</html>

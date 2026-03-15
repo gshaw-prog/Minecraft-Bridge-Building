@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 2 — Materials · Bridge Challenge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .mat-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      user-select: none;
+    }
+    .mat-card:hover { border-color: var(--teal); }
+    .mat-card.picked { border-color: var(--green); background: rgba(63,185,80,0.05); }
+    .mat-card.picked::after {
+      content: '✓';
+      position: absolute; top: 10px; right: 12px;
+      font-size: 14px; font-weight: 700; color: var(--green);
+    }
+    .mat-emoji { font-size: 30px; display: block; margin-bottom: 8px; }
+    .mat-name { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .mat-id { font-family: var(--font-mono); font-size: 11px; color: var(--teal); background: rgba(0,229,195,0.08); padding: 2px 7px; border-radius: 4px; display: inline-block; margin-bottom: 7px; }
+    .mat-desc { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+    .mat-props { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mat-prop { font-size: 10px; padding: 2px 7px; border-radius: 3px; background: rgba(255,255,255,0.04); color: var(--muted); }
+
+    .selection-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      min-height: 80px;
+    }
+    .sel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sel-title { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); }
+    .sel-count { font-size: 12px; color: var(--muted); }
+    .sel-count.enough { color: var(--green); font-weight: 600; }
+    .sel-items { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sel-item {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px; color: var(--text);
+    }
+    .sel-item .sel-remove { color: var(--muted); cursor: pointer; font-size: 10px; margin-left: 4px; }
+    .sel-item .sel-remove:hover { color: var(--red); }
+    .sel-empty { font-size: 13px; color: var(--muted2); font-style: italic; }
+
+    .code-preview {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.9;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .code-preview.show { display: block; }
+    .c  { color: #6a9955; font-style: italic; }
+    .kw { color: #569cd6; }
+    .fn { color: #dcdcaa; }
+    .st { color: #ce9178; }
+    .nm { color: #9cdcfe; }
+    .nu { color: var(--gold); }
+    .br { color: #d4d4d4; }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <div class="nav-logo">🌉 <span>Bridge</span> Challenge</div>
+      <div class="nav-links" id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+
+    <div class="page-hero fade-up">
+      <div class="hero-tag">Mission 02 · Lesson 1</div>
+      <div class="hero-title">🧱 Bridge <em>Materials</em></div>
+      <div class="hero-desc">
+        Every Minecraft block has a numeric <strong>Block ID</strong> used in your Python code.
+        Pick at least 3 materials for different parts of your bridge.
+      </div>
+      <div class="hero-pills">
+        <span class="pill pill-teal">Block IDs</span>
+        <span class="pill pill-gold">Python lists</span>
+        <span class="pill pill-green">Pick 3 minimum</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap fade-up fade-up-1">
+      <span class="progress-label">Overall</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-count" id="progress-count">0 / 4 missions complete</span>
+    </div>
+
+    <div class="info-box info-teal fade-up fade-up-1">
+      Click materials below to add them to your selection. Aim to pick a material for each part of your bridge — foundation, deck, pillars, and railings at minimum.
+    </div>
+
+    <!-- Material grid -->
+    <div class="mat-grid fade-up fade-up-2" id="mat-grid"></div>
+
+    <!-- Selection panel -->
+    <div class="section-divider fade-up"><h2>Your Selection</h2></div>
+
+    <div class="selection-panel fade-up">
+      <div class="sel-header">
+        <span class="sel-title">Chosen Materials</span>
+        <span class="sel-count" id="sel-count">0 selected — pick at least 3</span>
+      </div>
+      <div class="sel-items" id="sel-items">
+        <span class="sel-empty" id="sel-empty">No materials selected yet. Click blocks above to add them.</span>
+      </div>
+    </div>
+
+    <!-- Python code preview -->
+    <div class="section-divider fade-up"><h2>Python Preview</h2></div>
+
+    <div class="info-box info-gold fade-up">
+      <strong>This is how your materials will look in your Python code.</strong>
+      Block IDs go in a list so you can use <code style="font-family:var(--font-mono);font-size:12px;">materials[0]</code>, <code style="font-family:var(--font-mono);font-size:12px;">materials[1]</code> etc. in your functions.
+    </div>
+
+    <div class="code-preview fade-up" id="code-preview"></div>
+
+    <div class="card fade-up">
+      <div class="card-title">💡 How Block IDs work in Python</div>
+      <div class="code-block">
+<span class="c"># Place a single block — using a variable</span>
+<span class="nm">WOOD_BLOCK</span> = <span class="nu">5</span>   <span class="c"># Oak Planks</span>
+mc.setBlock(<span class="nm">START_X</span>, <span class="nm">START_Y</span>, <span class="nm">START_Z</span>, <span class="nm">WOOD_BLOCK</span>)
+
+<span class="c"># Or use a list of materials to cycle through</span>
+<span class="nm">materials</span> = <span class="br">[</span><span class="nu">5</span>, <span class="nu">98</span>, <span class="nu">85</span><span class="br">]</span>  <span class="c"># [oak, stone brick, fence]</span>
+
+<span class="kw">for</span> <span class="nm">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">BRIDGE_LENGTH</span>):
+    block_id = <span class="nm">materials</span><span class="br">[</span><span class="nm">i</span> % <span class="fn">len</span>(<span class="nm">materials</span>)<span class="br">]</span>  <span class="c"># cycle through list</span>
+    mc.setBlock(<span class="nm">START_X</span> + <span class="nm">i</span>, <span class="nm">START_Y</span>, <span class="nm">START_Z</span>, <span class="nm">block_id</span>)
+      </div>
+    </div>
+
+    <!-- Mission complete -->
+    <div class="mission-complete" id="mission-complete">
+      <div class="mc-icon">🧱</div>
+      <div class="mc-title">Mission 2 Complete!</div>
+      <div class="mc-sub" id="mc-mat-label">Materials chosen and saved.</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="mission3.html" class="btn btn-teal btn-lg mc-next">Next: Design Plan →</a>
+        <a href="index.html" class="btn btn-ghost">Back to Hub</a>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+  <script src="js/app.js"></script>
+  <script>
+    const MATERIALS = [
+      { emoji:'🪵', name:'Oak Planks',       id:'5',   sub:'',    desc:'Classic wooden deck — warm and natural.',         props:['Lightweight','Medium strength','Renewable'] },
+      { emoji:'🪨', name:'Stone Brick',       id:'98',  sub:'',    desc:'Solid foundation and wall material.',             props:['Very strong','Heavy','Fireproof'] },
+      { emoji:'⚙️', name:'Iron Block',        id:'42',  sub:'',    desc:'Industrial look — great for towers and cables.',  props:['Strongest','Heavy','Modern look'] },
+      { emoji:'🧱', name:'Cobblestone',       id:'4',   sub:'',    desc:'Rough textured stone for structural fill.',       props:['Strong','Abundant','Rough texture'] },
+      { emoji:'🪟', name:'Glass',             id:'20',  sub:'',    desc:'Transparent panels for a futuristic bridge.',     props:['Fragile','See-through','Modern'] },
+      { emoji:'⬛', name:'Obsidian',          id:'49',  sub:'',    desc:'The hardest block — use for dramatic features.',  props:['Maximum strength','Very dark','Dramatic'] },
+      { emoji:'🌲', name:'Spruce Planks',     id:'5',   sub:':1',  desc:'Darker wood — ideal for railings and detail.',   props:['Lightweight','Dark colour','Good trim'] },
+      { emoji:'🧊', name:'Quartz Block',      id:'155', sub:'',    desc:'Clean white surface for a sleek finish.',         props:['Medium strength','Very clean','Modern'] },
+      { emoji:'🔴', name:'Red Nether Brick',  id:'215', sub:'',    desc:'Dark and dramatic — gothic or industrial style.', props:['Strong','Very distinctive','Dark'] },
+      { emoji:'🌿', name:'Mossy Cobblestone', id:'48',  sub:'',    desc:'Ancient weathered look for stone bridges.',       props:['Textured','Ancient aesthetic','Strong'] },
+      { emoji:'🟧', name:'Oak Fence',         id:'85',  sub:'',    desc:'Classic railing — use along bridge sides.',       props:['Lightweight','Open design','Railings'] },
+      { emoji:'🔵', name:'Lapis Block',       id:'22',  sub:'',    desc:'Deep blue — perfect for decorative accents.',     props:['Decorative','Medium strength','Vibrant'] },
+      { emoji:'🟫', name:'Dark Oak Planks',   id:'5',   sub:':5',  desc:'Rich dark wood — luxurious deck material.',       props:['Lightweight','Rich colour','Premium'] },
+      { emoji:'🟨', name:'Sand Stone',        id:'24',  sub:'',    desc:'Warm yellow-beige for desert-inspired bridges.',  props:['Light','Warm tone','Decorative'] },
+      { emoji:'⬜', name:'Snow Block',        id:'80',  sub:'',    desc:'Pure white — for a frosty winter bridge design.', props:['Soft','Bright white','Unique'] },
+      { emoji:'🔮', name:'Purpur Block',      id:'201', sub:'',    desc:'End-world purple — for an otherworldly bridge.',  props:['Medium','Vivid purple','Fantasy feel'] },
+    ];
+
+    // Build grid
+    const grid = document.getElementById('mat-grid');
+    MATERIALS.forEach((m, i) => {
+      const isPicked = (state.pickedMaterials || []).includes(i);
+      grid.innerHTML += `
+        <div class="mat-card${isPicked ? ' picked' : ''}" id="mc-${i}" onclick="toggleMat(${i})">
+          <span class="mat-emoji">${m.emoji}</span>
+          <div class="mat-name">${m.name}</div>
+          <div class="mat-id">ID: ${m.id}${m.sub}</div>
+          <div class="mat-desc">${m.desc}</div>
+          <div class="mat-props">${m.props.map(p => `<span class="mat-prop">${p}</span>`).join('')}</div>
+        </div>`;
+    });
+
+    function toggleMat(i) {
+      if (!state.pickedMaterials) state.pickedMaterials = [];
+      const idx = state.pickedMaterials.indexOf(i);
+      if (idx > -1) {
+        state.pickedMaterials.splice(idx, 1);
+        document.getElementById('mc-' + i).classList.remove('picked');
+      } else {
+        state.pickedMaterials.push(i);
+        document.getElementById('mc-' + i).classList.add('picked');
+      }
+      saveState(state);
+      renderSelection();
+      if (state.pickedMaterials.length >= 3) completeMission(1, 'mission3.html');
+    }
+
+    function renderSelection() {
+      const picked = state.pickedMaterials || [];
+      const countEl = document.getElementById('sel-count');
+      const itemsEl = document.getElementById('sel-items');
+      const emptyEl = document.getElementById('sel-empty');
+      const preview = document.getElementById('code-preview');
+
+      countEl.textContent = picked.length + ' selected' + (picked.length >= 3 ? ' ✓' : ' — pick at least ' + (3 - picked.length) + ' more');
+      countEl.classList.toggle('enough', picked.length >= 3);
+
+      if (picked.length === 0) {
+        emptyEl.style.display = 'block';
+        itemsEl.innerHTML = '';
+        itemsEl.appendChild(emptyEl);
+        preview.classList.remove('show');
+        return;
+      }
+      emptyEl.style.display = 'none';
+      itemsEl.innerHTML = picked.map(i => {
+        const m = MATERIALS[i];
+        return `<div class="sel-item">${m.emoji} <span>${m.name} <span style="font-family:var(--font-mono);font-size:11px;color:var(--teal)">${m.id}${m.sub}</span></span><span class="sel-remove" onclick="event.stopPropagation();toggleMat(${i})">✕</span></div>`;
+      }).join('');
+
+      // Code preview
+      preview.classList.add('show');
+      const ids = picked.map(i => MATERIALS[i].id + MATERIALS[i].sub);
+      const names = picked.map(i => MATERIALS[i].name);
+      const varLines = picked.map((i, j) => {
+        const m = MATERIALS[i];
+        const varName = m.name.toUpperCase().replace(/[^A-Z]/g, '_') + '_BLOCK';
+        return `<span class="nm">${varName}</span> = <span class="nu">${m.id}${m.sub}</span>   <span class="c"># ${m.name}</span>`;
+      }).join('\n');
+      const listItems = ids.map((id, j) => `<span class="nu">${id}</span>`).join(', ');
+      const comments  = names.map(n => n.substring(0,12)).join(', ');
+      preview.innerHTML =
+        `<span class="c"># ── Your block ID variables ──────────────────────</span>\n` +
+        varLines + '\n\n' +
+        `<span class="c"># ── Materials list (for patterns and iteration) ──</span>\n` +
+        `<span class="nm">materials</span> = <span class="br">[</span>${listItems}<span class="br">]</span>\n` +
+        `<span class="c"># [${comments}]</span>\n\n` +
+        `<span class="c"># Access by index: materials[0] = ${ids[0]}, materials[1] = ${ids[1] || '...'}  </span>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSelection();
+      if (state.missions[1]) {
+        document.getElementById('mission-complete').classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>

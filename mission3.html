@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 3 — Design Plan · Bridge Challenge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .coord-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .coord-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .coord-axis { font-family: var(--font-head); font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1px; margin-bottom: 6px; }
+    .coord-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      padding: 4px 0 6px;
+      transition: border-color 0.2s;
+    }
+    .coord-input:focus { border-color: var(--teal); }
+    .coord-input.filled { border-color: var(--green); }
+    .coord-hint { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+    .decomp-table { width: 100%; border-collapse: collapse; }
+    .decomp-table th {
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-head);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .decomp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border2); vertical-align: middle; }
+    .decomp-table tr:last-child td { border-bottom: none; }
+    .decomp-table td:first-child { color: var(--gold); font-size: 13px; font-weight: 500; }
+    .decomp-table select, .decomp-table input[type=text] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 8px;
+      width: 100%;
+      outline: none;
+      font-family: var(--font-body);
+      transition: border-color 0.15s;
+    }
+    .decomp-table select:focus, .decomp-table input[type=text]:focus { border-color: var(--teal); }
+    .decomp-table input[type=text] { font-family: var(--font-mono); }
+
+    .code-gen {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .code-gen-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .code-gen-filename { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+    .copy-btn {
+      font-size: 11px; font-family: var(--font-head); font-weight: 700;
+      background: none; border: 1px solid var(--border); border-radius: 5px;
+      color: var(--muted); cursor: pointer; padding: 4px 10px;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .code-gen pre {
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.85;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+    }
+    .c  { color: #6a9955; font-style: italic; }
+    .kw { color: #569cd6; }
+    .fn { color: #dcdcaa; }
+    .st { color: #ce9178; }
+    .nm { color: #9cdcfe; }
+    .nu { color: #f0b429; }
+    .br { color: #d4d4d4; }
+
+    .form-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+      .coord-row { grid-template-columns: repeat(3, 1fr); }
+      .decomp-table td:nth-child(3) { display: none; }
+      .decomp-table th:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <div class="nav-logo">🌉 <span>Bridge</span> Challenge</div>
+      <div class="nav-links" id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+
+    <div class="page-hero fade-up">
+      <div class="hero-tag">Mission 03 · Lesson 1</div>
+      <div class="hero-title">📐 Design <em>Plan</em></div>
+      <div class="hero-desc">
+        Fill in your bridge identity, coordinates, and decomposition table.
+        Your Python starter file is generated live as you type.
+      </div>
+      <div class="hero-pills">
+        <span class="pill pill-teal">Coordinates</span>
+        <span class="pill pill-gold">Decomposition</span>
+        <span class="pill pill-green">Auto Python starter</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap fade-up fade-up-1">
+      <span class="progress-label">Overall</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-count" id="progress-count">0 / 4 missions complete</span>
+    </div>
+
+    <!-- Section 1: Identity -->
+    <div class="section-divider fade-up fade-up-1"><h2>1 — Bridge Identity</h2></div>
+    <div class="card fade-up fade-up-2">
+      <div class="form-row">
+        <label class="form-label" for="p-type">Bridge type</label>
+        <input class="form-input" id="p-type" placeholder="e.g. Suspension Bridge" oninput="savePlan();updateCode()">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="p-name">Bridge name</label>
+        <input class="form-input" id="p-name" placeholder="Give it an epic name!" oninput="savePlan();updateCode()">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="p-inspo">Real world example</label>
+        <input class="form-input" id="p-inspo" placeholder="e.g. Golden Gate Bridge, Sydney Harbour" oninput="savePlan()">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="p-why">Why this type?</label>
+        <textarea class="form-input form-textarea" id="p-why" placeholder="What made you choose this bridge type over the others?" oninput="savePlan()" style="min-height:56px;"></textarea>
+      </div>
+    </div>
+
+    <!-- Section 2: Coordinates -->
+    <div class="section-divider fade-up"><h2>2 — Starting Coordinates</h2></div>
+    <div class="info-box info-gold fade-up">
+      <strong>Ask your teacher for your assigned START_Z.</strong> Everyone shares START_X = 95 and START_Y = 65.
+      These values go directly into your Python code — get them right now so you never have to change them later.
+    </div>
+    <div class="card fade-up">
+      <div class="coord-row">
+        <div class="coord-box">
+          <div class="coord-axis">START_X</div>
+          <input class="coord-input" id="c-x" type="number" placeholder="95" oninput="savePlan();updateCode();checkFilled(this)">
+          <div class="coord-hint">East ↔ West position</div>
+        </div>
+        <div class="coord-box">
+          <div class="coord-axis">START_Y</div>
+          <input class="coord-input" id="c-y" type="number" placeholder="65" oninput="savePlan();updateCode();checkFilled(this)">
+          <div class="coord-hint">Height (ground = 64)</div>
+        </div>
+        <div class="coord-box" style="border-color: var(--teal)">
+          <div class="coord-axis" style="color: var(--teal)">START_Z ★</div>
+          <input class="coord-input" id="c-z" type="number" placeholder="???" oninput="savePlan();updateCode();checkFilled(this)">
+          <div class="coord-hint">Your unique slot</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="c-len">Bridge length</label>
+        <input class="form-input form-mono" id="c-len" type="number" placeholder="10 (blocks, spans X=95 to X=105)" oninput="savePlan();updateCode()">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="c-width">Bridge width</label>
+        <input class="form-input form-mono" id="c-width" type="number" placeholder="4 (blocks wide)" oninput="savePlan();updateCode()">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="c-height">Pillar height</label>
+        <input class="form-input form-mono" id="c-height" type="number" placeholder="5 (blocks tall)" oninput="savePlan();updateCode()">
+      </div>
+    </div>
+
+    <!-- Section 3: Decomposition -->
+    <div class="section-divider fade-up"><h2>3 — Task Decomposition</h2></div>
+    <div class="info-box info-teal fade-up">
+      Break your bridge into smaller tasks. Each row becomes a <strong>Python function</strong> in your code file.
+      Choose the Python skill you'll use for each part, then name the function.
+    </div>
+    <div class="card fade-up" style="padding: 0; overflow: hidden;">
+      <table class="decomp-table">
+        <thead>
+          <tr>
+            <th>Bridge Component</th>
+            <th>Python Skill</th>
+            <th>Function Name</th>
+          </tr>
+        </thead>
+        <tbody id="decomp-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Section 4: Generated code -->
+    <div class="section-divider fade-up"><h2>4 — Python Starter File</h2></div>
+    <div class="info-box info-green fade-up">
+      <strong>This is auto-generated from your plan.</strong> Copy this into a new file called <code style="font-family:var(--font-mono);font-size:12px;">bridge.py</code> in Minecraft Education's Code Builder at the start of Lesson 2.
+    </div>
+    <div class="code-gen fade-up" id="code-gen">
+      <div class="code-gen-header">
+        <span class="code-gen-filename" id="code-filename">bridge.py</span>
+        <button class="copy-btn" onclick="copyCode()">📋 Copy</button>
+      </div>
+      <pre id="code-output"><span class="c"># Fill in your plan above to generate your Python starter file...</span></pre>
+    </div>
+
+    <!-- Mission complete -->
+    <div class="mission-complete" id="mission-complete">
+      <div class="mc-icon">📐</div>
+      <div class="mc-title">Mission 3 Complete!</div>
+      <div class="mc-sub">Design plan saved. Your Python starter file is ready — copy it into Code Builder for Lesson 2.</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="mission4.html" class="btn btn-teal btn-lg mc-next">Next: Quick Quiz →</a>
+        <a href="index.html" class="btn btn-ghost">Back to Hub</a>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+  <script src="js/app.js"></script>
+  <script>
+    const PARTS = ['Foundation / Supports','Bridge Deck (floor)','Pillars / Columns','Railings / Barriers','Towers (if any)','Decorative Details'];
+    const SKILLS = ['for loop','while loop','if / else selection','list + enumerate()','function (def)','nested loops','variables only','setBlocks() fill'];
+    const DEFAULT_FNS = ['build_foundation','build_deck','build_pillars','build_railings','build_towers','build_decoration'];
+
+    // Build decomp table
+    const tbody = document.getElementById('decomp-body');
+    PARTS.forEach((part, i) => {
+      const saved = (state.plan?.decomp || [])[i] || {};
+      tbody.innerHTML += `<tr>
+        <td>${part}</td>
+        <td>
+          <select id="sk-${i}" onchange="savePlan();updateCode()">
+            <option value="">— choose —</option>
+            ${SKILLS.map(s => `<option${saved.skill===s?' selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <input type="text" id="fn-${i}" placeholder="def ${DEFAULT_FNS[i]}():" value="${saved.fn||''}" oninput="savePlan();updateCode()">
+        </td>
+      </tr>`;
+    });
+
+    function checkFilled(el) {
+      el.classList.toggle('filled', el.value.trim() !== '');
+    }
+
+    function savePlan() {
+      if (!state.plan) state.plan = {};
+      state.plan.type   = document.getElementById('p-type').value;
+      state.plan.name   = document.getElementById('p-name').value;
+      state.plan.inspo  = document.getElementById('p-inspo').value;
+      state.plan.why    = document.getElementById('p-why').value;
+      state.plan.cx     = document.getElementById('c-x').value;
+      state.plan.cy     = document.getElementById('c-y').value;
+      state.plan.cz     = document.getElementById('c-z').value;
+      state.plan.len    = document.getElementById('c-len').value;
+      state.plan.width  = document.getElementById('c-width').value;
+      state.plan.height = document.getElementById('c-height').value;
+      state.plan.decomp = PARTS.map((_, i) => ({
+        skill: document.getElementById('sk-'+i)?.value || '',
+        fn:    document.getElementById('fn-'+i)?.value || '',
+      }));
+      saveState(state);
+
+      // Check completeness
+      const p = state.plan;
+      const basicDone = p.type && p.name && p.cx && p.cy && p.cz;
+      const decompDone = (p.decomp || []).filter(d => d.skill && d.fn).length >= 3;
+      if (basicDone && decompDone) completeMission(2, 'mission4.html');
+    }
+
+    function updateCode() {
+      const p = state.plan || {};
+      const name   = p.name    || 'My Bridge';
+      const type   = p.type    || 'Bridge';
+      const cx     = p.cx      || '95';
+      const cy     = p.cy      || '65';
+      const cz     = p.cz      || '???';
+      const len    = p.len     || '10';
+      const width  = p.width   || '4';
+      const height = p.height  || '5';
+
+      // Gather material IDs from mission 2 picks
+      const MATERIALS = [
+        {name:'Oak Planks',id:'5'},
+        {name:'Stone Brick',id:'98'},
+        {name:'Iron Block',id:'42'},
+        {name:'Cobblestone',id:'4'},
+        {name:'Glass',id:'20'},
+        {name:'Obsidian',id:'49'},
+        {name:'Spruce Planks',id:'5'},
+        {name:'Quartz Block',id:'155'},
+        {name:'Red Nether Brick',id:'215'},
+        {name:'Mossy Cobblestone',id:'48'},
+        {name:'Oak Fence',id:'85'},
+        {name:'Lapis Block',id:'22'},
+        {name:'Dark Oak Planks',id:'5'},
+        {name:'Sand Stone',id:'24'},
+        {name:'Snow Block',id:'80'},
+        {name:'Purpur Block',id:'201'},
+      ];
+      const picks = (state.pickedMaterials || []).slice(0,4);
+      const matLines = picks.length > 0
+        ? picks.map(i => `${MATERIALS[i].name.toUpperCase().replace(/[^A-Z]/g,'_')}_BLOCK = ${MATERIALS[i].id}  # ${MATERIALS[i].name}`).join('\n')
+        : 'WOOD_BLOCK  = 5   # Oak Planks\nSTONE_BLOCK = 98  # Stone Brick\nFENCE_BLOCK = 85  # Oak Fence';
+      const matList = picks.length > 0
+        ? picks.map(i => MATERIALS[i].id).join(', ')
+        : '5, 98, 85';
+
+      const fnLines = (p.decomp || [])
+        .filter(d => d.fn && d.fn.trim())
+        .map(d => {
+          const fnName = d.fn.replace(/def\s+/,'').replace(/[():\s]/g,'').split('(')[0];
+          const clean  = fnName || 'my_function';
+          return `\n<span class="kw">def</span> <span class="fn">${clean}</span>():\n    <span class="c"># TODO: add your code here — use ${d.skill || 'loops/functions'}</span>\n    <span class="kw">pass</span>\n`;
+        }).join('');
+
+      const callLines = (p.decomp || [])
+        .filter(d => d.fn && d.fn.trim())
+        .map(d => {
+          const fnName = d.fn.replace(/def\s+/,'').replace(/[():\s]/g,'').split('(')[0];
+          return `<span class="fn">${fnName || 'my_function'}</span>()`;
+        }).join('\n');
+
+      document.getElementById('code-filename').textContent = name.toLowerCase().replace(/\s+/g, '_') + '.py';
+
+      document.getElementById('code-output').innerHTML =
+`<span class="c"># ── ${name} — ${type} ────────────────────────────────</span>
+<span class="c"># ${type} · Inspired by: ${p.inspo || 'your research'}</span>
+<span class="c"># Year 8 CS · Python 101 · Minecraft Education Edition</span>
+
+<span class="kw">from</span> mcpi.minecraft <span class="kw">import</span> Minecraft
+<span class="kw">from</span> mcpi <span class="kw">import</span> block
+
+mc = Minecraft.create()
+
+<span class="c"># ── Your assigned coordinates ─────────────────────────────</span>
+<span class="nm">START_X</span> = <span class="nu">${cx}</span>    <span class="c"># East/West position</span>
+<span class="nm">START_Y</span> = <span class="nu">${cy}</span>    <span class="c"># Height above ground</span>
+<span class="nm">START_Z</span> = <span class="nu">${cz}</span>    <span class="c"># ← YOUR unique slot — do not change!</span>
+
+<span class="c"># ── Bridge dimensions ──────────────────────────────────────</span>
+<span class="nm">BRIDGE_LENGTH</span> = <span class="nu">${len}</span>   <span class="c"># Spans X axis (${cx} → ${cx}+${len})</span>
+<span class="nm">BRIDGE_WIDTH</span>  = <span class="nu">${width}</span>    <span class="c"># Blocks wide (along Z)</span>
+<span class="nm">BRIDGE_HEIGHT</span> = <span class="nu">${height}</span>    <span class="c"># Pillar / tower height</span>
+
+<span class="c"># ── Block IDs ─────────────────────────────────────────────</span>
+${matLines}
+<span class="nm">materials</span> = <span class="br">[</span><span class="nu">${matList}</span><span class="br">]</span>   <span class="c"># list for patterns</span>
+
+<span class="c"># ── Functions ─────────────────────────────────────────────</span>${fnLines || `\n<span class="kw">def</span> <span class="fn">build_foundation</span>():\n    <span class="c"># TODO: add your foundation code</span>\n    <span class="kw">pass</span>\n\n<span class="kw">def</span> <span class="fn">build_deck</span>():\n    <span class="c"># TODO: place deck planks using a loop</span>\n    <span class="kw">pass</span>\n\n<span class="kw">def</span> <span class="fn">build_railings</span>():\n    <span class="c"># TODO: railings on both sides</span>\n    <span class="kw">pass</span>\n`}
+<span class="c"># ── Main program ──────────────────────────────────────────</span>
+<span class="fn">print</span>(<span class="st">"Building ${name}..."</span>)
+${callLines || `<span class="fn">build_foundation</span>()\n<span class="fn">build_deck</span>()\n<span class="fn">build_railings</span>()`}
+<span class="fn">print</span>(<span class="st">"${name} complete! Check coordinates ${cx}, ${cy}, ${cz}"</span>)`;
+    }
+
+    function copyCode() {
+      const pre = document.getElementById('code-output');
+      const raw = pre.innerText || pre.textContent;
+      navigator.clipboard.writeText(raw).then(() => showToast('Code copied to clipboard!')).catch(() => showToast('Select text manually and copy.'));
+    }
+
+    // Restore on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const p = state.plan || {};
+      const set = (id, val) => { const el = document.getElementById(id); if (el && val) { el.value = val; } };
+      set('p-type', p.type);   set('p-name', p.name);
+      set('p-inspo', p.inspo); set('p-why', p.why);
+      set('c-x', p.cx);        set('c-y', p.cy);
+      set('c-z', p.cz);        set('c-len', p.len);
+      set('c-width', p.width); set('c-height', p.height);
+      ['c-x','c-y','c-z','c-len','c-width','c-height'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el?.value) el.classList.add('filled');
+      });
+      if (state.missions[2]) document.getElementById('mission-complete').classList.add('show');
+      updateCode();
+    });
+  </script>
+</body>
+</html>

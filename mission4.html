@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 4 — Quiz · Bridge Challenge</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .quiz-score-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .quiz-score-val { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: var(--gold); }
+    .quiz-score-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .q-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 16px;
+      margin-bottom: 16px;
+      transition: border-color 0.3s;
+    }
+    .q-card.correct { border-color: var(--green); }
+    .q-card.wrong   { border-color: var(--red); }
+    .q-card.correct .q-num { color: var(--green); }
+    .q-card.wrong   .q-num { color: var(--red); }
+
+    .q-num {
+      font-size: 10px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .q-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .q-text code { font-family: var(--font-mono); font-size: 13px; color: var(--teal); background: rgba(0,229,195,0.08); padding: 1px 6px; border-radius: 4px; }
+
+    .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .q-opt {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+      line-height: 1.5;
+      font-family: var(--font-body);
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--teal); color: #fff; background: rgba(0,229,195,0.05); }
+    .q-opt.is-correct { border-color: var(--green); background: rgba(63,185,80,0.1); color: var(--green); }
+    .q-opt.is-wrong   { border-color: var(--red);   background: rgba(248,81,73,0.08); color: var(--red); }
+    .q-opt code { font-family: var(--font-mono); font-size: 12px; }
+
+    .q-feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+    .q-feedback.show { display: block; }
+    .q-feedback.fb-ok  { background: rgba(63,185,80,0.08); color: #7ee787; border-left: 3px solid var(--green); }
+    .q-feedback.fb-no  { background: rgba(248,81,73,0.07); color: #ffa198; border-left: 3px solid var(--red); }
+    .q-feedback code { font-family: var(--font-mono); font-size: 12px; }
+
+    .results-card {
+      display: none;
+      background: var(--panel);
+      border: 1.5px solid var(--green);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .results-card.show { display: block; animation: popIn 0.4s cubic-bezier(.18,.89,.32,1.28); }
+    @keyframes popIn { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
+    .results-score { font-family: var(--font-head); font-size: 52px; font-weight: 800; color: var(--gold); }
+    .results-out-of { font-size: 20px; color: var(--muted); margin-bottom: 6px; }
+    .results-msg { font-size: 14px; color: var(--muted); max-width: 360px; margin: 0 auto 20px; line-height: 1.6; }
+
+    @media (max-width: 520px) {
+      .q-options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <div class="nav-logo">🌉 <span>Bridge</span> Challenge</div>
+      <div class="nav-links" id="nav-links"></div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+
+    <div class="page-hero fade-up">
+      <div class="hero-tag">Mission 04 · Lesson 1</div>
+      <div class="hero-title">🧠 Quick <em>Quiz</em></div>
+      <div class="hero-desc">
+        5 questions linking your bridge research directly to Python.
+        Every question connects to a skill you'll use in your code.
+      </div>
+      <div class="hero-pills">
+        <span class="pill pill-purple">5 questions</span>
+        <span class="pill pill-teal">Instant feedback</span>
+        <span class="pill pill-gold">All Python skills</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap fade-up fade-up-1">
+      <span class="progress-label">Overall</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-count" id="progress-count">0 / 4 missions complete</span>
+    </div>
+
+    <div class="quiz-header fade-up fade-up-1">
+      <div>
+        <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Quiz Score</div>
+      </div>
+      <div class="quiz-score-box">
+        <div class="quiz-score-val"><span id="score-correct">0</span> / <span id="score-total">5</span></div>
+        <div class="quiz-score-lbl" id="score-label">0 answered</div>
+      </div>
+    </div>
+
+    <!-- Quiz questions -->
+    <div id="quiz-container" class="fade-up fade-up-2"></div>
+
+    <!-- Results -->
+    <div class="results-card" id="results-card">
+      <div class="results-score" id="res-score">—</div>
+      <div class="results-out-of">out of 5</div>
+      <div class="results-msg" id="res-msg">—</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="index.html" class="btn btn-teal btn-lg">🏁 Back to Hub</a>
+        <button class="btn btn-ghost" onclick="resetQuiz()">↺ Try Again</button>
+      </div>
+    </div>
+
+    <!-- Mission complete -->
+    <div class="mission-complete" id="mission-complete">
+      <div class="mc-icon">🧠</div>
+      <div class="mc-title">Mission 4 Complete!</div>
+      <div class="mc-sub">Quiz done — all 4 missions complete. Ready for Build Day! 🏗️</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="index.html" class="btn btn-gold btn-lg">🏁 View Mission Hub</a>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+  <script src="js/app.js"></script>
+  <script>
+    const QUESTIONS = [
+      {
+        q: 'Which Python skill is MOST useful for placing the same railing block all the way along both sides of a bridge deck?',
+        opts: [
+          'An <code>if/else</code> statement',
+          'A <code>for</code> loop',
+          'A function with no arguments',
+          'A list of block IDs'
+        ],
+        correct: 1,
+        skill: 'Loops',
+        feedback: 'A <code>for i in range(BRIDGE_LENGTH):</code> loop repeats <code>mc.setBlock()</code> for every position along the deck — without writing the same line 20 times. Loops are essential for repetitive building tasks.'
+      },
+      {
+        q: 'An arch bridge stores column heights as: <code>arch_heights = [2, 4, 7, 9, 7, 4, 2]</code>. What Python feature is this?',
+        opts: [
+          'A variable',
+          'A for loop',
+          'A list',
+          'A function definition'
+        ],
+        correct: 2,
+        skill: 'Lists',
+        feedback: '<code>arch_heights</code> is a list — a collection of values stored under one name. You can iterate over it with <code>enumerate()</code> to get both the index (position along the bridge) and the height value simultaneously.'
+      },
+      {
+        q: 'In Minecraft Education Python, which command places a single block at specific X, Y, Z coordinates?',
+        opts: [
+          '<code>mc.placeBlock(x, y, z, id)</code>',
+          '<code>mc.setBlock(x, y, z, id)</code>',
+          '<code>mc.buildBlock(x, y, z, id)</code>',
+          '<code>mc.addBlock(x, y, z, id)</code>'
+        ],
+        correct: 1,
+        skill: 'Co-ordinates',
+        feedback: '<code>mc.setBlock(x, y, z, block_id)</code> is the correct command. You can also use <code>mc.setBlocks(x1, y1, z1, x2, y2, z2, id)</code> to fill an entire rectangular area with blocks at once — great for the deck or foundations.'
+      },
+      {
+        q: 'You want your bridge to have a striped pattern — every 4th plank should be a different block. Which Python operator helps you detect every 4th block?',
+        opts: [
+          'The division operator <code>/</code>',
+          'The modulo operator <code>%</code>',
+          'The multiplication operator <code>*</code>',
+          'The power operator <code>**</code>'
+        ],
+        correct: 1,
+        skill: 'Selection + Loops',
+        feedback: 'The modulo operator <code>%</code> gives the remainder after division. So <code>i % 4 == 0</code> is True when i is 0, 4, 8, 12 etc. — every 4th block. Combine it with <code>if/else</code> inside a loop to create patterns.'
+      },
+      {
+        q: 'You want to code towers, deck, cables and railings separately so each part is easy to find and test. What is the BEST way to organise this?',
+        opts: [
+          'Write all the code in one long program from top to bottom',
+          'Use a separate .py file for each bridge part',
+          'Create a named <code>def</code> function for each part and call them in order',
+          'Put the code inside a list of strings'
+        ],
+        correct: 2,
+        skill: 'Functions',
+        feedback: 'Creating a <code>def</code> function for each bridge section (<code>def build_towers():</code>, <code>def build_deck():</code>, etc.) groups logic together, makes each part easy to test independently, and keeps your main program clean. This is called <strong>decomposition</strong> — breaking a big problem into smaller ones.'
+      }
+    ];
+
+    let answered = 0;
+    let correct  = 0;
+
+    function buildQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      const savedAnswers = state.quizAnswers || [];
+
+      QUESTIONS.forEach((q, qi) => {
+        const saved = savedAnswers[qi];
+        const isAnswered = saved !== undefined && saved !== null;
+
+        const card = document.createElement('div');
+        card.className = 'q-card fade-up';
+        card.id = 'qcard-' + qi;
+        if (isAnswered) card.classList.add(saved.correct ? 'correct' : 'wrong');
+
+        card.innerHTML = `
+          <div class="q-num">Question ${qi + 1} of ${QUESTIONS.length} · ${q.skill}</div>
+          <div class="q-text">${q.q}</div>
+          <div class="q-options" id="qopts-${qi}">
+            ${q.opts.map((o, oi) => {
+              let cls = '';
+              if (isAnswered) {
+                if (oi === q.correct) cls = ' is-correct';
+                else if (oi === saved.oi && !saved.correct) cls = ' is-wrong';
+              }
+              return `<button class="q-opt${cls}" id="qopt-${qi}-${oi}" onclick="answerQ(${qi},${oi})"${isAnswered?' disabled':''}>${o}</button>`;
+            }).join('')}
+          </div>
+          <div class="q-feedback${isAnswered?' show fb-'+(saved.correct?'ok':'no'):''}" id="qfb-${qi}">
+            ${isAnswered ? (saved.correct ? '✓ Correct! ' : '✗ Not quite. ') + q.feedback : ''}
+          </div>`;
+        container.appendChild(card);
+      });
+
+      // Restore counts
+      answered = savedAnswers.filter(a => a !== undefined && a !== null).length;
+      correct  = savedAnswers.filter(a => a?.correct).length;
+      updateScore();
+      if (answered === QUESTIONS.length) showResults();
+    }
+
+    function answerQ(qi, oi) {
+      const q = QUESTIONS[qi];
+      const card = document.getElementById('qcard-' + qi);
+      if (card.classList.contains('correct') || card.classList.contains('wrong')) return;
+
+      const isCorrect = oi === q.correct;
+      if (isCorrect) correct++;
+      answered++;
+
+      // Save to state
+      if (!state.quizAnswers) state.quizAnswers = [];
+      state.quizAnswers[qi] = { oi, correct: isCorrect };
+      state.quizScore = correct;
+      state.quizAnswered = answered;
+      saveState(state);
+
+      // Visual feedback
+      card.classList.add(isCorrect ? 'correct' : 'wrong');
+      document.querySelectorAll(`#qopts-${qi} .q-opt`).forEach(b => b.disabled = true);
+      document.getElementById(`qopt-${qi}-${q.correct}`).classList.add('is-correct');
+      if (!isCorrect) document.getElementById(`qopt-${qi}-${oi}`).classList.add('is-wrong');
+
+      const fb = document.getElementById('qfb-' + qi);
+      fb.innerHTML = (isCorrect ? '✓ Correct! ' : '✗ Not quite. ') + q.feedback;
+      fb.className = 'q-feedback show fb-' + (isCorrect ? 'ok' : 'no');
+
+      updateScore();
+      if (answered === QUESTIONS.length) {
+        setTimeout(showResults, 500);
+        completeMission(3, 'index.html');
+      }
+    }
+
+    function updateScore() {
+      document.getElementById('score-correct').textContent = correct;
+      document.getElementById('score-label').textContent = answered + ' answered';
+    }
+
+    function showResults() {
+      const card = document.getElementById('results-card');
+      card.classList.add('show');
+      document.getElementById('res-score').textContent = correct;
+      const msgs = [
+        'Keep practising — re-read the Python examples in the Student Handout and try again.',
+        'Good start! Review the feedback above for the questions you missed.',
+        'Good effort! You understand most of the concepts — review the tricky ones.',
+        'Great work! You are well prepared for coding in Lesson 2.',
+        'Excellent! You understand all the Python concepts — ready to code your bridge!'
+      ];
+      document.getElementById('res-msg').textContent = msgs[Math.min(correct, 4)];
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetQuiz() {
+      state.quizAnswers = [];
+      state.quizScore = 0;
+      state.quizAnswered = 0;
+      state.missions[3] = false;
+      saveState(state);
+      answered = 0;
+      correct  = 0;
+      buildNav();
+      updateGlobalProgress();
+      document.getElementById('results-card').classList.remove('show');
+      document.getElementById('mission-complete').classList.remove('show');
+      buildQuiz();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildQuiz();
+      if (state.missions[3]) document.getElementById('mission-complete').classList.add('show');
+    });
+  </script>
+</body>
+</html>
