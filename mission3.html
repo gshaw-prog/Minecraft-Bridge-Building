@@ -6,110 +6,84 @@
   <title>Mission 3 — Design Plan · Bridge Challenge</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .coord-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .coord-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 10px;
-      text-align: center;
-    }
-    .coord-axis { font-family: var(--font-head); font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1px; margin-bottom: 6px; }
-    .coord-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 1.5px solid var(--border);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 20px;
-      font-weight: 700;
-      text-align: center;
-      outline: none;
-      padding: 4px 0 6px;
-      transition: border-color 0.2s;
-    }
-    .coord-input:focus { border-color: var(--teal); }
-    .coord-input.filled { border-color: var(--green); }
-    .coord-hint { font-size: 10px; color: var(--muted); margin-top: 5px; }
+    .coord-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
+    .coord-box { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 12px; text-align:center; }
+    .coord-axis { font-family:var(--font-head); font-size:12px; font-weight:700; color:var(--gold); letter-spacing:1px; margin-bottom:8px; }
+    .coord-input { width:100%; background:transparent; border:none; border-bottom:2px solid var(--border); color:var(--text); font-family:var(--font-mono); font-size:24px; font-weight:700; text-align:center; outline:none; padding:4px 0 8px; transition:border-color 0.2s; }
+    .coord-input:focus { border-color:var(--teal); }
+    .coord-input.filled { border-color:var(--green); }
+    .coord-hint { font-size:11px; color:var(--muted); margin-top:6px; }
+    .form-row { display:grid; grid-template-columns:150px 1fr; align-items:start; gap:12px; margin-bottom:14px; }
+    .form-row .form-label { padding-top:11px; font-size:13px; }
+    .decomp-table { width:100%; border-collapse:collapse; font-size:14px; }
+    .decomp-table th { background:var(--surface); color:var(--muted); font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); }
+    .decomp-table td { padding:10px 12px; border-bottom:1px solid var(--border2); vertical-align:middle; }
+    .decomp-table tr:last-child td { border-bottom:none; }
+    .decomp-table td:first-child { color:var(--gold); font-size:14px; font-weight:500; }
+    .decomp-table select, .decomp-table input[type=text] { background:var(--surface); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:13px; padding:7px 10px; width:100%; outline:none; font-family:var(--font-body); transition:border-color 0.15s; }
+    .decomp-table select:focus, .decomp-table input[type=text]:focus { border-color:var(--teal); }
+    .decomp-table input[type=text] { font-family:var(--font-mono); }
+    .code-gen { background:#0d1117; border:1px solid var(--border); border-radius:var(--radius); margin-bottom:20px; overflow:hidden; }
+    .code-gen-header { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .code-gen-filename { font-family:var(--font-mono); font-size:13px; color:var(--muted); }
+    .code-btn { font-size:12px; font-family:var(--font-head); font-weight:700; background:none; border:1px solid var(--border); border-radius:5px; color:var(--muted); cursor:pointer; padding:5px 12px; transition:all 0.15s; white-space:nowrap; }
+    .code-btn:hover { border-color:var(--teal); color:var(--teal); }
+    .code-gen pre { padding:18px 20px; font-family:var(--font-mono); font-size:13px; line-height:1.9; overflow-x:auto; white-space:pre; margin:0; color:#e6edf3; }
+    .c{color:#6a9955;font-style:italic} .kw{color:#569cd6} .fn{color:#dcdcaa} .st{color:#ce9178} .nm{color:#9cdcfe} .nu{color:#f0b429} .br{color:#d4d4d4}
 
-    .decomp-table { width: 100%; border-collapse: collapse; }
-    .decomp-table th {
-      background: var(--surface);
-      color: var(--muted);
-      font-family: var(--font-head);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    .decomp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border2); vertical-align: middle; }
-    .decomp-table tr:last-child td { border-bottom: none; }
-    .decomp-table td:first-child { color: var(--gold); font-size: 13px; font-weight: 500; }
-    .decomp-table select, .decomp-table input[type=text] {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 12px;
-      padding: 6px 8px;
-      width: 100%;
-      outline: none;
-      font-family: var(--font-body);
-      transition: border-color 0.15s;
-    }
-    .decomp-table select:focus, .decomp-table input[type=text]:focus { border-color: var(--teal); }
-    .decomp-table input[type=text] { font-family: var(--font-mono); }
+    .pdf-export-bar { background:linear-gradient(135deg,#0f2027,#1a3a5f); border:1.5px solid var(--teal); border-radius:var(--radius-lg); padding:22px 26px; margin-bottom:24px; display:flex; align-items:flex-start; gap:20px; flex-wrap:wrap; }
+    .pdf-icon { font-size:38px; flex-shrink:0; padding-top:2px; }
+    .pdf-export-info { flex:1; min-width:200px; }
+    .pdf-export-info h3 { font-family:var(--font-head); font-size:17px; font-weight:800; color:#fff; margin-bottom:6px; }
+    .pdf-export-info p  { font-size:14px; color:var(--muted); line-height:1.55; margin-bottom:6px; }
+    .pdf-export-info ol { font-size:13px; color:var(--muted); padding-left:20px; line-height:1.9; }
+    .pdf-export-info ol li strong { color:var(--teal); }
+    .btn-pdf { background:var(--teal); color:var(--dark); border:none; padding:14px 26px; border-radius:var(--radius); font-family:var(--font-head); font-size:15px; font-weight:800; cursor:pointer; transition:all 0.18s; white-space:nowrap; flex-shrink:0; align-self:center; }
+    .btn-pdf:hover { background:#00ffd5; transform:scale(1.02); }
 
-    .code-gen {
-      background: #0d1117;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-    .code-gen-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .code-gen-filename { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-    .copy-btn {
-      font-size: 11px; font-family: var(--font-head); font-weight: 700;
-      background: none; border: 1px solid var(--border); border-radius: 5px;
-      color: var(--muted); cursor: pointer; padding: 4px 10px;
-      transition: all 0.15s;
-    }
-    .copy-btn:hover { border-color: var(--teal); color: var(--teal); }
-    .code-gen pre {
-      padding: 16px 18px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.85;
-      overflow-x: auto;
-      white-space: pre;
-      margin: 0;
-    }
-    .c  { color: #6a9955; font-style: italic; }
-    .kw { color: #569cd6; }
-    .fn { color: #dcdcaa; }
-    .st { color: #ce9178; }
-    .nm { color: #9cdcfe; }
-    .nu { color: #f0b429; }
-    .br { color: #d4d4d4; }
+    @media screen { .print-card { display:none; } }
 
-    .form-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
-    @media (max-width: 480px) {
-      .form-row { grid-template-columns: 1fr; }
-      .coord-row { grid-template-columns: repeat(3, 1fr); }
-      .decomp-table td:nth-child(3) { display: none; }
-      .decomp-table th:nth-child(3) { display: none; }
+    @media print {
+      body { background:#fff !important; color:#111 !important; font-family:'Segoe UI',Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .site-nav,.page-hero,.progress-wrap,.section-divider,.info-box,.code-gen,.mission-complete,.pdf-export-bar,#toast { display:none !important; }
+      .page-wrap { padding:0 !important; max-width:100% !important; }
+      .card:not(.print-visible) { display:none !important; }
+      .print-card { display:block !important; page-break-inside:avoid; background:#fff; color:#111; border:none; padding:0; margin:0; }
+      .print-header { display:flex !important; align-items:flex-start; justify-content:space-between; border-bottom:3px solid #111; padding-bottom:14px; margin-bottom:20px; }
+      .print-header h1 { font-size:20px; font-weight:800; color:#111; margin-bottom:3px; }
+      .print-header .sub { font-size:12px; color:#666; }
+      .print-header .right { text-align:right; font-size:11px; color:#666; }
+      .print-header .right .school { font-weight:700; font-size:13px; color:#111; }
+      .print-section { margin-bottom:18px; page-break-inside:avoid; }
+      .print-section-title { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#555; border-bottom:1px solid #ddd; padding-bottom:5px; margin-bottom:12px; }
+      .prow { display:flex; gap:10px; margin-bottom:9px; align-items:flex-start; }
+      .plabel { width:120px; flex-shrink:0; font-size:11px; font-weight:700; color:#555; padding-top:2px; }
+      .pval { flex:1; font-size:13px; color:#111; border-bottom:1px solid #ccc; padding-bottom:4px; min-height:20px; white-space:pre-wrap; }
+      .pval.empty { color:#bbb; font-style:italic; }
+      .coord-print-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:10px; }
+      .coord-print-box { border:1.5px solid #ddd; border-radius:5px; padding:10px 8px; text-align:center; }
+      .coord-print-box.hl { border-color:#111; border-width:2px; }
+      .coord-print-label { font-size:10px; font-weight:700; color:#888; letter-spacing:1px; margin-bottom:3px; }
+      .coord-print-val { font-size:22px; font-weight:800; color:#111; font-family:'Courier New',monospace; }
+      .coord-print-hint { font-size:10px; color:#aaa; margin-top:3px; }
+      .mat-print-list { display:flex; flex-wrap:wrap; gap:7px; }
+      .mat-print-tag { border:1px solid #ddd; border-radius:4px; padding:3px 9px; font-size:12px; color:#333; background:#fafafa; }
+      .decomp-print-table { width:100%; border-collapse:collapse; font-size:12px; }
+      .decomp-print-table th { background:#f3f3f3; color:#555; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:7px 10px; text-align:left; border:1px solid #ddd; }
+      .decomp-print-table td { padding:7px 10px; border:1px solid #ddd; }
+      .decomp-print-table td:first-child { font-weight:700; color:#333; background:#fafafa; }
+      .sketch-box { border:1.5px dashed #ccc; border-radius:5px; height:190px; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:13px; font-style:italic; }
+      .code-print { background:#f8f8f8; border:1px solid #ddd; border-radius:4px; padding:12px 14px; font-size:11px; line-height:1.75; font-family:'Courier New',monospace; white-space:pre-wrap; word-break:break-all; color:#111; }
+      .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+      .fb-box { border:1px solid #ddd; border-radius:4px; height:76px; }
+      .print-footer { display:flex !important; justify-content:space-between; border-top:1px solid #ddd; padding-top:8px; margin-top:18px; font-size:10px; color:#aaa; }
+      @page { margin: 18mm 16mm; }
+    }
+
+    @media (max-width:640px) {
+      .form-row { grid-template-columns:1fr; }
+      .pdf-export-bar { flex-direction:column; }
+      .decomp-table td:nth-child(3), .decomp-table th:nth-child(3) { display:none; }
     }
   </style>
 </head>
@@ -127,14 +101,11 @@
     <div class="page-hero fade-up">
       <div class="hero-tag">Mission 03 · Lesson 1</div>
       <div class="hero-title">📐 Design <em>Plan</em></div>
-      <div class="hero-desc">
-        Fill in your bridge identity, coordinates, and decomposition table.
-        Your Python starter file is generated live as you type.
-      </div>
+      <div class="hero-desc">Fill in your bridge identity, coordinates, and decomposition table. Your Python starter file is generated live — then export as PDF to submit to Google Classroom.</div>
       <div class="hero-pills">
         <span class="pill pill-teal">Coordinates</span>
         <span class="pill pill-gold">Decomposition</span>
-        <span class="pill pill-green">Auto Python starter</span>
+        <span class="pill pill-green">PDF → Google Classroom</span>
       </div>
     </div>
 
@@ -144,7 +115,6 @@
       <span class="progress-count" id="progress-count">0 / 4 missions complete</span>
     </div>
 
-    <!-- Section 1: Identity -->
     <div class="section-divider fade-up fade-up-1"><h2>1 — Bridge Identity</h2></div>
     <div class="card fade-up fade-up-2">
       <div class="form-row">
@@ -156,65 +126,65 @@
         <input class="form-input" id="p-name" placeholder="Give it an epic name!" oninput="savePlan();updateCode()">
       </div>
       <div class="form-row">
-        <label class="form-label" for="p-inspo">Real world example</label>
+        <label class="form-label" for="p-inspo">Real-world example</label>
         <input class="form-input" id="p-inspo" placeholder="e.g. Golden Gate Bridge, Sydney Harbour" oninput="savePlan()">
       </div>
       <div class="form-row">
         <label class="form-label" for="p-why">Why this type?</label>
-        <textarea class="form-input form-textarea" id="p-why" placeholder="What made you choose this bridge type over the others?" oninput="savePlan()" style="min-height:56px;"></textarea>
+        <textarea class="form-input" id="p-why" placeholder="What made you choose this bridge type?" oninput="savePlan()" style="min-height:70px;resize:vertical;"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="p-special">Special features</label>
+        <input class="form-input" id="p-special" placeholder="e.g. decorative arch, patterned deck, illuminated cables" oninput="savePlan()">
       </div>
     </div>
 
-    <!-- Section 2: Coordinates -->
     <div class="section-divider fade-up"><h2>2 — Starting Coordinates</h2></div>
     <div class="info-box info-gold fade-up">
-      <strong>Ask your teacher for your assigned START_Z.</strong> Everyone shares START_X = 95 and START_Y = 65.
-      These values go directly into your Python code — get them right now so you never have to change them later.
+      <strong>Ask your teacher for your assigned START_Z.</strong> Everyone shares START_X = 95 and START_Y = 65. Enter these now — they go directly into your Python code.
     </div>
     <div class="card fade-up">
       <div class="coord-row">
         <div class="coord-box">
           <div class="coord-axis">START_X</div>
           <input class="coord-input" id="c-x" type="number" placeholder="95" oninput="savePlan();updateCode();checkFilled(this)">
-          <div class="coord-hint">East ↔ West position</div>
+          <div class="coord-hint">East ↔ West</div>
         </div>
         <div class="coord-box">
           <div class="coord-axis">START_Y</div>
           <input class="coord-input" id="c-y" type="number" placeholder="65" oninput="savePlan();updateCode();checkFilled(this)">
-          <div class="coord-hint">Height (ground = 64)</div>
+          <div class="coord-hint">Height</div>
         </div>
-        <div class="coord-box" style="border-color: var(--teal)">
-          <div class="coord-axis" style="color: var(--teal)">START_Z ★</div>
+        <div class="coord-box" style="border-color:var(--teal);">
+          <div class="coord-axis" style="color:var(--teal);">START_Z ★</div>
           <input class="coord-input" id="c-z" type="number" placeholder="???" oninput="savePlan();updateCode();checkFilled(this)">
           <div class="coord-hint">Your unique slot</div>
         </div>
       </div>
       <div class="form-row">
         <label class="form-label" for="c-len">Bridge length</label>
-        <input class="form-input form-mono" id="c-len" type="number" placeholder="10 (blocks, spans X=95 to X=105)" oninput="savePlan();updateCode()">
+        <input class="form-input" id="c-len" type="number" placeholder="10  (blocks along X axis)" oninput="savePlan();updateCode()">
       </div>
       <div class="form-row">
         <label class="form-label" for="c-width">Bridge width</label>
-        <input class="form-input form-mono" id="c-width" type="number" placeholder="4 (blocks wide)" oninput="savePlan();updateCode()">
+        <input class="form-input" id="c-width" type="number" placeholder="4  (blocks wide along Z)" oninput="savePlan();updateCode()">
       </div>
       <div class="form-row">
         <label class="form-label" for="c-height">Pillar height</label>
-        <input class="form-input form-mono" id="c-height" type="number" placeholder="5 (blocks tall)" oninput="savePlan();updateCode()">
+        <input class="form-input" id="c-height" type="number" placeholder="5  (blocks tall)" oninput="savePlan();updateCode()">
       </div>
     </div>
 
-    <!-- Section 3: Decomposition -->
     <div class="section-divider fade-up"><h2>3 — Task Decomposition</h2></div>
     <div class="info-box info-teal fade-up">
-      Break your bridge into smaller tasks. Each row becomes a <strong>Python function</strong> in your code file.
-      Choose the Python skill you'll use for each part, then name the function.
+      Break your bridge into tasks. Each row becomes a <strong>Python function</strong>. Choose the skill you'll use and write the function name.
     </div>
-    <div class="card fade-up" style="padding: 0; overflow: hidden;">
+    <div class="card fade-up" style="padding:0;overflow:hidden;">
       <table class="decomp-table">
         <thead>
           <tr>
-            <th>Bridge Component</th>
-            <th>Python Skill</th>
+            <th style="width:32%">Bridge Component</th>
+            <th style="width:30%">Python Skill</th>
             <th>Function Name</th>
           </tr>
         </thead>
@@ -222,25 +192,39 @@
       </table>
     </div>
 
-    <!-- Section 4: Generated code -->
     <div class="section-divider fade-up"><h2>4 — Python Starter File</h2></div>
     <div class="info-box info-green fade-up">
-      <strong>This is auto-generated from your plan.</strong> Copy this into a new file called <code style="font-family:var(--font-mono);font-size:12px;">bridge.py</code> in Minecraft Education's Code Builder at the start of Lesson 2.
+      <strong>Generated live from your plan.</strong> Copy this into a new file called <code style="font-family:var(--font-mono);font-size:13px;">bridge.py</code> in Minecraft Education's Code Builder at the start of Lesson 2.
     </div>
-    <div class="code-gen fade-up" id="code-gen">
+    <div class="code-gen fade-up">
       <div class="code-gen-header">
         <span class="code-gen-filename" id="code-filename">bridge.py</span>
-        <button class="copy-btn" onclick="copyCode()">📋 Copy</button>
+        <button class="code-btn" onclick="copyCode()">📋 Copy code</button>
       </div>
-      <pre id="code-output"><span class="c"># Fill in your plan above to generate your Python starter file...</span></pre>
+      <pre id="code-output"><span class="c"># Fill in your plan above to generate your Python starter file…</span></pre>
     </div>
 
-    <!-- Mission complete -->
+    <div class="section-divider fade-up"><h2>5 — Export &amp; Submit to Google Classroom</h2></div>
+    <div class="pdf-export-bar fade-up">
+      <div class="pdf-icon">📄</div>
+      <div class="pdf-export-info">
+        <h3>Save your Design Plan as PDF</h3>
+        <p>Click the button to open a clean print view of your completed plan, then save it as a PDF and upload to the assignment.</p>
+        <ol>
+          <li><strong>Chrome / Edge:</strong> File → Print → Destination → <strong>Save as PDF</strong> → Save</li>
+          <li><strong>Safari:</strong> File → Print → <strong>PDF button</strong> (bottom-left) → Save as PDF</li>
+          <li>Go to Google Classroom → <strong>Lesson 1: Planning &amp; Designing</strong> → Upload your PDF file</li>
+        </ol>
+      </div>
+      <button class="btn-pdf" onclick="printPlan()">🖨️ Export as PDF</button>
+    </div>
+
     <div class="mission-complete" id="mission-complete">
       <div class="mc-icon">📐</div>
       <div class="mc-title">Mission 3 Complete!</div>
-      <div class="mc-sub">Design plan saved. Your Python starter file is ready — copy it into Code Builder for Lesson 2.</div>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <div class="mc-sub">Plan saved. Export your PDF and submit to Google Classroom, then move to the Quiz.</div>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+        <button class="btn btn-ghost" onclick="printPlan()">🖨️ Export PDF first</button>
         <a href="mission4.html" class="btn btn-teal btn-lg mc-next">Next: Quick Quiz →</a>
         <a href="index.html" class="btn btn-ghost">Back to Hub</a>
       </div>
@@ -248,118 +232,141 @@
 
   </main>
 
+  <!-- PRINT-ONLY CARD -->
+  <div class="print-card" id="print-card">
+    <div class="print-header">
+      <div>
+        <h1>🌉 Bridge Building Challenge — Design Plan</h1>
+        <div class="sub">Year 8 Computer Science · Python 101 · Minecraft Education Edition</div>
+      </div>
+      <div class="right">
+        <div class="school">International British School Phuket</div>
+        <div id="print-date"></div>
+      </div>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">1 — Bridge Identity</div>
+      <div class="prow"><div class="plabel">Bridge type</div><div class="pval" id="pr-type"></div></div>
+      <div class="prow"><div class="plabel">Bridge name</div><div class="pval" id="pr-name"></div></div>
+      <div class="prow"><div class="plabel">Real-world example</div><div class="pval" id="pr-inspo"></div></div>
+      <div class="prow"><div class="plabel">Why this type?</div><div class="pval" id="pr-why"></div></div>
+      <div class="prow"><div class="plabel">Special features</div><div class="pval" id="pr-special"></div></div>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">2 — Starting Coordinates</div>
+      <div class="coord-print-grid">
+        <div class="coord-print-box"><div class="coord-print-label">START_X</div><div class="coord-print-val" id="pr-cx">—</div><div class="coord-print-hint">East ↔ West</div></div>
+        <div class="coord-print-box"><div class="coord-print-label">START_Y</div><div class="coord-print-val" id="pr-cy">—</div><div class="coord-print-hint">Height</div></div>
+        <div class="coord-print-box hl"><div class="coord-print-label">START_Z ★ (your unique slot)</div><div class="coord-print-val" id="pr-cz">—</div><div class="coord-print-hint">Assigned by teacher</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:8px;">
+        <div class="prow" style="margin:0;"><div class="plabel" style="width:auto;margin-right:8px;">Length</div><div class="pval" id="pr-len"></div></div>
+        <div class="prow" style="margin:0;"><div class="plabel" style="width:auto;margin-right:8px;">Width</div><div class="pval" id="pr-width"></div></div>
+        <div class="prow" style="margin:0;"><div class="plabel" style="width:auto;margin-right:8px;">Pillar height</div><div class="pval" id="pr-height"></div></div>
+      </div>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">3 — Materials (from Mission 2)</div>
+      <div class="mat-print-list" id="pr-materials"><span style="color:#bbb;font-style:italic;font-size:12px;">Complete Mission 2 to add materials.</span></div>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">4 — Task Decomposition</div>
+      <table class="decomp-print-table">
+        <thead><tr><th>Bridge Component</th><th>Python Skill</th><th>Function Name</th></tr></thead>
+        <tbody id="pr-decomp"></tbody>
+      </table>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">5 — Bridge Sketch (draw below or attach a separate diagram)</div>
+      <div class="sketch-box">Draw your bridge design here — label all components and note approximate dimensions</div>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">6 — Python Starter File</div>
+      <div class="code-print" id="pr-code"></div>
+    </div>
+
+    <div class="print-section two-col">
+      <div>
+        <div class="print-section-title">Student Information</div>
+        <div class="prow"><div class="plabel">Name</div><div class="pval">&nbsp;</div></div>
+        <div class="prow"><div class="plabel">Class</div><div class="pval">&nbsp;</div></div>
+        <div class="prow"><div class="plabel">Date submitted</div><div class="pval">&nbsp;</div></div>
+      </div>
+      <div>
+        <div class="print-section-title">Teacher Feedback</div>
+        <div class="fb-box"></div>
+      </div>
+    </div>
+
+    <div class="print-footer">
+      <span>Bridge Building Challenge · Lesson 1 Planning Sheet</span>
+      <span>Minecraft Education Edition · Python 101 · Year 8</span>
+      <span id="pr-footer-date"></span>
+    </div>
+  </div>
+
   <div id="toast"></div>
   <script src="js/app.js"></script>
   <script>
-    const PARTS = ['Foundation / Supports','Bridge Deck (floor)','Pillars / Columns','Railings / Barriers','Towers (if any)','Decorative Details'];
-    const SKILLS = ['for loop','while loop','if / else selection','list + enumerate()','function (def)','nested loops','variables only','setBlocks() fill'];
-    const DEFAULT_FNS = ['build_foundation','build_deck','build_pillars','build_railings','build_towers','build_decoration'];
+    const PARTS=['Foundation / Supports','Bridge Deck (floor)','Pillars / Columns','Railings / Barriers','Towers (if any)','Decorative Details'];
+    const SKILLS=['for loop','while loop','if / else selection','list + enumerate()','function (def)','nested loops','variables only','setBlocks() fill'];
+    const DEFAULT_FNS=['build_foundation','build_deck','build_pillars','build_railings','build_towers','build_decoration'];
+    const MAT=['Oak Planks','Stone Brick','Iron Block','Cobblestone','Glass','Obsidian','Spruce Planks','Quartz Block','Red Nether Brick','Mossy Cobblestone','Oak Fence','Lapis Block','Dark Oak Planks','Sand Stone','Snow Block','Purpur Block'];
+    const MATID=['5','98','42','4','20','49','5','155','215','48','85','22','5','24','80','201'];
+    const MATSUB=['','','','','','',':1','','','','','',':5','','',''];
 
-    // Build decomp table
-    const tbody = document.getElementById('decomp-body');
-    PARTS.forEach((part, i) => {
-      const saved = (state.plan?.decomp || [])[i] || {};
-      tbody.innerHTML += `<tr>
+    const tbody=document.getElementById('decomp-body');
+    PARTS.forEach((part,i)=>{
+      const saved=(state.plan?.decomp||[])[i]||{};
+      tbody.innerHTML+=`<tr>
         <td>${part}</td>
-        <td>
-          <select id="sk-${i}" onchange="savePlan();updateCode()">
-            <option value="">— choose —</option>
-            ${SKILLS.map(s => `<option${saved.skill===s?' selected':''}>${s}</option>`).join('')}
-          </select>
-        </td>
-        <td>
-          <input type="text" id="fn-${i}" placeholder="def ${DEFAULT_FNS[i]}():" value="${saved.fn||''}" oninput="savePlan();updateCode()">
-        </td>
+        <td><select id="sk-${i}" onchange="savePlan();updateCode()">
+          <option value="">— choose —</option>
+          ${SKILLS.map(s=>`<option${saved.skill===s?' selected':''}>${s}</option>`).join('')}
+        </select></td>
+        <td><input type="text" id="fn-${i}" placeholder="def ${DEFAULT_FNS[i]}():" value="${saved.fn||''}" oninput="savePlan();updateCode()"></td>
       </tr>`;
     });
 
-    function checkFilled(el) {
-      el.classList.toggle('filled', el.value.trim() !== '');
-    }
+    function checkFilled(el){ el.classList.toggle('filled',el.value.trim()!==''); }
 
-    function savePlan() {
-      if (!state.plan) state.plan = {};
-      state.plan.type   = document.getElementById('p-type').value;
-      state.plan.name   = document.getElementById('p-name').value;
-      state.plan.inspo  = document.getElementById('p-inspo').value;
-      state.plan.why    = document.getElementById('p-why').value;
-      state.plan.cx     = document.getElementById('c-x').value;
-      state.plan.cy     = document.getElementById('c-y').value;
-      state.plan.cz     = document.getElementById('c-z').value;
-      state.plan.len    = document.getElementById('c-len').value;
-      state.plan.width  = document.getElementById('c-width').value;
-      state.plan.height = document.getElementById('c-height').value;
-      state.plan.decomp = PARTS.map((_, i) => ({
-        skill: document.getElementById('sk-'+i)?.value || '',
-        fn:    document.getElementById('fn-'+i)?.value || '',
-      }));
+    function savePlan(){
+      if(!state.plan)state.plan={};
+      state.plan.type=document.getElementById('p-type').value;
+      state.plan.name=document.getElementById('p-name').value;
+      state.plan.inspo=document.getElementById('p-inspo').value;
+      state.plan.why=document.getElementById('p-why').value;
+      state.plan.special=document.getElementById('p-special').value;
+      state.plan.cx=document.getElementById('c-x').value;
+      state.plan.cy=document.getElementById('c-y').value;
+      state.plan.cz=document.getElementById('c-z').value;
+      state.plan.len=document.getElementById('c-len').value;
+      state.plan.width=document.getElementById('c-width').value;
+      state.plan.height=document.getElementById('c-height').value;
+      state.plan.decomp=PARTS.map((_,i)=>({skill:document.getElementById('sk-'+i)?.value||'',fn:document.getElementById('fn-'+i)?.value||''}));
       saveState(state);
-
-      // Check completeness
-      const p = state.plan;
-      const basicDone = p.type && p.name && p.cx && p.cy && p.cz;
-      const decompDone = (p.decomp || []).filter(d => d.skill && d.fn).length >= 3;
-      if (basicDone && decompDone) completeMission(2, 'mission4.html');
+      const p=state.plan;
+      if(p.type&&p.name&&p.cx&&p.cy&&p.cz&&(p.decomp||[]).filter(d=>d.skill&&d.fn).length>=3) completeMission(2,'mission4.html');
     }
 
-    function updateCode() {
-      const p = state.plan || {};
-      const name   = p.name    || 'My Bridge';
-      const type   = p.type    || 'Bridge';
-      const cx     = p.cx      || '95';
-      const cy     = p.cy      || '65';
-      const cz     = p.cz      || '???';
-      const len    = p.len     || '10';
-      const width  = p.width   || '4';
-      const height = p.height  || '5';
-
-      // Gather material IDs from mission 2 picks
-      const MATERIALS = [
-        {name:'Oak Planks',id:'5'},
-        {name:'Stone Brick',id:'98'},
-        {name:'Iron Block',id:'42'},
-        {name:'Cobblestone',id:'4'},
-        {name:'Glass',id:'20'},
-        {name:'Obsidian',id:'49'},
-        {name:'Spruce Planks',id:'5'},
-        {name:'Quartz Block',id:'155'},
-        {name:'Red Nether Brick',id:'215'},
-        {name:'Mossy Cobblestone',id:'48'},
-        {name:'Oak Fence',id:'85'},
-        {name:'Lapis Block',id:'22'},
-        {name:'Dark Oak Planks',id:'5'},
-        {name:'Sand Stone',id:'24'},
-        {name:'Snow Block',id:'80'},
-        {name:'Purpur Block',id:'201'},
-      ];
-      const picks = (state.pickedMaterials || []).slice(0,4);
-      const matLines = picks.length > 0
-        ? picks.map(i => `${MATERIALS[i].name.toUpperCase().replace(/[^A-Z]/g,'_')}_BLOCK = ${MATERIALS[i].id}  # ${MATERIALS[i].name}`).join('\n')
-        : 'WOOD_BLOCK  = 5   # Oak Planks\nSTONE_BLOCK = 98  # Stone Brick\nFENCE_BLOCK = 85  # Oak Fence';
-      const matList = picks.length > 0
-        ? picks.map(i => MATERIALS[i].id).join(', ')
-        : '5, 98, 85';
-
-      const fnLines = (p.decomp || [])
-        .filter(d => d.fn && d.fn.trim())
-        .map(d => {
-          const fnName = d.fn.replace(/def\s+/,'').replace(/[():\s]/g,'').split('(')[0];
-          const clean  = fnName || 'my_function';
-          return `\n<span class="kw">def</span> <span class="fn">${clean}</span>():\n    <span class="c"># TODO: add your code here — use ${d.skill || 'loops/functions'}</span>\n    <span class="kw">pass</span>\n`;
-        }).join('');
-
-      const callLines = (p.decomp || [])
-        .filter(d => d.fn && d.fn.trim())
-        .map(d => {
-          const fnName = d.fn.replace(/def\s+/,'').replace(/[():\s]/g,'').split('(')[0];
-          return `<span class="fn">${fnName || 'my_function'}</span>()`;
-        }).join('\n');
-
-      document.getElementById('code-filename').textContent = name.toLowerCase().replace(/\s+/g, '_') + '.py';
-
-      document.getElementById('code-output').innerHTML =
-`<span class="c"># ── ${name} — ${type} ────────────────────────────────</span>
-<span class="c"># ${type} · Inspired by: ${p.inspo || 'your research'}</span>
+    function updateCode(){
+      const p=state.plan||{};
+      const name=p.name||'My Bridge',type=p.type||'Bridge',cx=p.cx||'95',cy=p.cy||'65',cz=p.cz||'???',len=p.len||'10',width=p.width||'4',height=p.height||'5';
+      const picks=(state.pickedMaterials||[]).slice(0,4);
+      const matLines=picks.length>0?picks.map(i=>`${MAT[i].toUpperCase().replace(/[^A-Z]/g,'_')}_BLOCK = ${MATID[i]}${MATSUB[i]}  # ${MAT[i]}`).join('\n'):'WOOD_BLOCK  = 5   # Oak Planks\nSTONE_BLOCK = 98  # Stone Brick\nFENCE_BLOCK = 85  # Oak Fence';
+      const matList=picks.length>0?picks.map(i=>MATID[i]+MATSUB[i]).join(', '):'5, 98, 85';
+      const fnLines=(p.decomp||[]).filter(d=>d.fn&&d.fn.trim()).map(d=>{const fn=d.fn.replace(/def\s+/,'').replace(/[():\s]/g,'').split('(')[0]||'my_fn';return`\n<span class="kw">def</span> <span class="fn">${fn}</span>():\n    <span class="c"># TODO — use ${d.skill||'Python skills'}</span>\n    <span class="kw">pass</span>\n`;}).join('');
+      const callLines=(p.decomp||[]).filter(d=>d.fn&&d.fn.trim()).map(d=>{const fn=d.fn.replace(/def\s+/,'').replace(/[():\s]/g,'').split('(')[0]||'my_fn';return`<span class="fn">${fn}</span>()`;}).join('\n');
+      document.getElementById('code-filename').textContent=name.toLowerCase().replace(/\s+/g,'_')+'.py';
+      document.getElementById('code-output').innerHTML=
+`<span class="c"># ── ${name} — ${type} ─────────────────────────────────────────</span>
+<span class="c"># Inspired by: ${p.inspo||'your research'}</span>
 <span class="c"># Year 8 CS · Python 101 · Minecraft Education Edition</span>
 
 <span class="kw">from</span> mcpi.minecraft <span class="kw">import</span> Minecraft
@@ -367,47 +374,62 @@
 
 mc = Minecraft.create()
 
-<span class="c"># ── Your assigned coordinates ─────────────────────────────</span>
-<span class="nm">START_X</span> = <span class="nu">${cx}</span>    <span class="c"># East/West position</span>
-<span class="nm">START_Y</span> = <span class="nu">${cy}</span>    <span class="c"># Height above ground</span>
-<span class="nm">START_Z</span> = <span class="nu">${cz}</span>    <span class="c"># ← YOUR unique slot — do not change!</span>
+<span class="c"># ── Assigned coordinates (do not change!) ─────────────────────</span>
+<span class="nm">START_X</span> = <span class="nu">${cx}</span>
+<span class="nm">START_Y</span> = <span class="nu">${cy}</span>
+<span class="nm">START_Z</span> = <span class="nu">${cz}</span>    <span class="c"># ← your unique slot</span>
 
-<span class="c"># ── Bridge dimensions ──────────────────────────────────────</span>
-<span class="nm">BRIDGE_LENGTH</span> = <span class="nu">${len}</span>   <span class="c"># Spans X axis (${cx} → ${cx}+${len})</span>
-<span class="nm">BRIDGE_WIDTH</span>  = <span class="nu">${width}</span>    <span class="c"># Blocks wide (along Z)</span>
-<span class="nm">BRIDGE_HEIGHT</span> = <span class="nu">${height}</span>    <span class="c"># Pillar / tower height</span>
+<span class="c"># ── Bridge dimensions ─────────────────────────────────────────</span>
+<span class="nm">BRIDGE_LENGTH</span> = <span class="nu">${len}</span>
+<span class="nm">BRIDGE_WIDTH</span>  = <span class="nu">${width}</span>
+<span class="nm">BRIDGE_HEIGHT</span> = <span class="nu">${height}</span>
 
-<span class="c"># ── Block IDs ─────────────────────────────────────────────</span>
+<span class="c"># ── Block IDs ─────────────────────────────────────────────────</span>
 ${matLines}
-<span class="nm">materials</span> = <span class="br">[</span><span class="nu">${matList}</span><span class="br">]</span>   <span class="c"># list for patterns</span>
+<span class="nm">materials</span> = <span class="br">[</span><span class="nu">${matList}</span><span class="br">]</span>
 
-<span class="c"># ── Functions ─────────────────────────────────────────────</span>${fnLines || `\n<span class="kw">def</span> <span class="fn">build_foundation</span>():\n    <span class="c"># TODO: add your foundation code</span>\n    <span class="kw">pass</span>\n\n<span class="kw">def</span> <span class="fn">build_deck</span>():\n    <span class="c"># TODO: place deck planks using a loop</span>\n    <span class="kw">pass</span>\n\n<span class="kw">def</span> <span class="fn">build_railings</span>():\n    <span class="c"># TODO: railings on both sides</span>\n    <span class="kw">pass</span>\n`}
-<span class="c"># ── Main program ──────────────────────────────────────────</span>
-<span class="fn">print</span>(<span class="st">"Building ${name}..."</span>)
-${callLines || `<span class="fn">build_foundation</span>()\n<span class="fn">build_deck</span>()\n<span class="fn">build_railings</span>()`}
-<span class="fn">print</span>(<span class="st">"${name} complete! Check coordinates ${cx}, ${cy}, ${cz}"</span>)`;
+<span class="c"># ── Functions ─────────────────────────────────────────────────</span>${fnLines||`\n<span class="kw">def</span> <span class="fn">build_foundation</span>():\n    <span class="kw">pass</span>\n\n<span class="kw">def</span> <span class="fn">build_deck</span>():\n    <span class="kw">pass</span>\n\n<span class="kw">def</span> <span class="fn">build_railings</span>():\n    <span class="kw">pass</span>\n`}
+<span class="c"># ── Main ──────────────────────────────────────────────────────</span>
+<span class="fn">print</span>(<span class="st">"Building ${name}…"</span>)
+${callLines||`<span class="fn">build_foundation</span>()\n<span class="fn">build_deck</span>()\n<span class="fn">build_railings</span>()`}
+<span class="fn">print</span>(<span class="st">"${name} complete!"</span>)`;
     }
 
-    function copyCode() {
-      const pre = document.getElementById('code-output');
-      const raw = pre.innerText || pre.textContent;
-      navigator.clipboard.writeText(raw).then(() => showToast('Code copied to clipboard!')).catch(() => showToast('Select text manually and copy.'));
+    function copyCode(){
+      const raw=(document.getElementById('code-output').innerText||document.getElementById('code-output').textContent);
+      navigator.clipboard.writeText(raw).then(()=>showToast('Code copied!')).catch(()=>showToast('Select code manually and copy with Ctrl+C'));
     }
 
-    // Restore on load
-    document.addEventListener('DOMContentLoaded', () => {
-      const p = state.plan || {};
-      const set = (id, val) => { const el = document.getElementById(id); if (el && val) { el.value = val; } };
-      set('p-type', p.type);   set('p-name', p.name);
-      set('p-inspo', p.inspo); set('p-why', p.why);
-      set('c-x', p.cx);        set('c-y', p.cy);
-      set('c-z', p.cz);        set('c-len', p.len);
-      set('c-width', p.width); set('c-height', p.height);
-      ['c-x','c-y','c-z','c-len','c-width','c-height'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el?.value) el.classList.add('filled');
-      });
-      if (state.missions[2]) document.getElementById('mission-complete').classList.add('show');
+    function printPlan(){
+      const p=state.plan||{};
+      const now=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+      document.getElementById('print-date').textContent=now;
+      document.getElementById('pr-footer-date').textContent=now;
+
+      const pv=(id,v,suffix)=>{const el=document.getElementById(id);if(!el)return;el.textContent=v?(v+(suffix||'')):'—';if(!v)el.classList.add('empty');else el.classList.remove('empty');};
+      pv('pr-type',p.type); pv('pr-name',p.name); pv('pr-inspo',p.inspo); pv('pr-why',p.why); pv('pr-special',p.special);
+      pv('pr-cx',p.cx||'95'); pv('pr-cy',p.cy||'65'); pv('pr-cz',p.cz);
+      pv('pr-len',p.len,' blocks'); pv('pr-width',p.width,' blocks'); pv('pr-height',p.height,' blocks');
+
+      const matEl=document.getElementById('pr-materials');
+      const picks=(state.pickedMaterials||[]);
+      matEl.innerHTML=picks.length>0?picks.map(i=>`<span class="mat-print-tag">${MAT[i]} (ID: ${MATID[i]}${MATSUB[i]})</span>`).join(''):'<span style="color:#bbb;font-style:italic;font-size:12px;">Complete Mission 2 to add materials.</span>';
+
+      document.getElementById('pr-decomp').innerHTML=(p.decomp||[]).map((d,i)=>`<tr><td>${PARTS[i]}</td><td>${d.skill||'—'}</td><td style="font-family:'Courier New',monospace;">${d.fn||'—'}</td></tr>`).join('');
+
+      const plain=(document.getElementById('code-output').innerHTML||'').replace(/<[^>]+>/g,'');
+      document.getElementById('pr-code').textContent=plain;
+
+      window.print();
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      const p=state.plan||{};
+      const set=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.value=v;};
+      set('p-type',p.type);set('p-name',p.name);set('p-inspo',p.inspo);set('p-why',p.why);set('p-special',p.special);
+      set('c-x',p.cx);set('c-y',p.cy);set('c-z',p.cz);set('c-len',p.len);set('c-width',p.width);set('c-height',p.height);
+      ['c-x','c-y','c-z','c-len','c-width','c-height'].forEach(id=>{const el=document.getElementById(id);if(el?.value)el.classList.add('filled');});
+      if(state.missions[2])document.getElementById('mission-complete').classList.add('show');
       updateCode();
     });
   </script>

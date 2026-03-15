@@ -25,14 +25,15 @@
   --radius-lg: 14px;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; font-size: 16px; }
 
 body {
   background: var(--dark);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
 
@@ -41,9 +42,9 @@ a:hover { text-decoration: underline; }
 
 /* ── LAYOUT ─────────────────────────────────────────────────── */
 .page-wrap {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 20px 60px;
+  padding: 32px 40px 80px;
 }
 
 /* ── NAV ────────────────────────────────────────────────────── */
@@ -56,18 +57,18 @@ a:hover { text-decoration: underline; }
   z-index: 100;
 }
 .nav-inner {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 52px;
+  height: 58px;
   gap: 16px;
 }
 .nav-logo {
   font-family: var(--font-head);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
   display: flex;
   align-items: center;
@@ -112,7 +113,7 @@ a:hover { text-decoration: underline; }
 /* ── HERO / PAGE HEADER ─────────────────────────────────────── */
 .page-hero {
   margin: 28px 0 24px;
-  padding: 28px 28px 24px;
+  padding: 36px 36px 28px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -136,7 +137,7 @@ a:hover { text-decoration: underline; }
 }
 .hero-title {
   font-family: var(--font-head);
-  font-size: clamp(22px, 4vw, 32px);
+  font-size: clamp(26px, 4vw, 40px);
   font-weight: 800;
   line-height: 1.1;
   color: #fff;
@@ -144,11 +145,11 @@ a:hover { text-decoration: underline; }
 }
 .hero-title em { font-style: normal; color: var(--gold); }
 .hero-desc {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
-  max-width: 560px;
-  line-height: 1.65;
-  margin-bottom: 16px;
+  max-width: 640px;
+  line-height: 1.7;
+  margin-bottom: 18px;
 }
 .hero-pills {
   display: flex;
@@ -207,17 +208,17 @@ a:hover { text-decoration: underline; }
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
-  margin-bottom: 16px;
+  padding: 24px 26px;
+  margin-bottom: 20px;
 }
 .card-title {
   font-family: var(--font-head);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--teal);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .card-intro {
   font-size: 13px;
@@ -281,10 +282,10 @@ a:hover { text-decoration: underline; }
 /* ── INFO BOX ───────────────────────────────────────────────── */
 .info-box {
   border-radius: var(--radius);
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
   border-left: 3px solid;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
 }
 .info-box strong { font-weight: 600; }
@@ -301,10 +302,10 @@ a:hover { text-decoration: underline; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 9px 12px;
+  padding: 11px 14px;
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.2s;
 }
@@ -371,8 +372,8 @@ a:hover { text-decoration: underline; }
 .mc-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
 
 /* ── RESPONSIVE ─────────────────────────────────────────────── */
-@media (max-width: 600px) {
-  .page-wrap { padding: 16px 14px 50px; }
+@media (max-width: 768px) {
+  .page-wrap { padding: 20px 20px 60px; }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
   .nav-logo span:last-child { display: none; }
